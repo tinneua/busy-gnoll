@@ -1,4 +1,4 @@
-name: Publish Hearthbound Guild Ledger
+name: Publish Busy Gnoll
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: hearthbound-pages
+  group: busy-gnoll-pages
   cancel-in-progress: false
 
 jobs:
@@ -25,20 +25,20 @@ jobs:
           python-version: "3.14"
       - name: Stage site files
         run: |
-          mkdir -p "$RUNNER_TEMP/hearthbound-site"
-          cp site/index.html site/app.js site/styles.css site/hearthbound-mark.png "$RUNNER_TEMP/hearthbound-site/"
+          mkdir -p "$RUNNER_TEMP/busy-gnoll-site"
+          cp site/index.html site/app.js site/styles.css site/busy-gnoll-mark.png "$RUNNER_TEMP/busy-gnoll-site/"
       - name: Generate the live catalog
         id: refresh
         continue-on-error: true
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
-        run: python refresh.py --output "$RUNNER_TEMP/hearthbound-site/catalog.json"
+        run: python refresh.py --output "$RUNNER_TEMP/busy-gnoll-site/catalog.json"
       - name: Decide whether to replace the site
         id: catalog
         env:
           REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
-          SITE_URL: https://tinneua.github.io/hearthbound-crafting-site/
+          SITE_URL: https://tinneua.github.io/busy-gnoll/
         run: |
           python - <<'PY'
           from datetime import datetime, timezone
@@ -51,7 +51,7 @@ jobs:
           if not deploy:
               url = os.environ["SITE_URL"].rstrip("/")
               if not url.startswith("https://"):
-                  raise SystemExit("Specify the HTTPS production URL in HEARTHBOUND_SITE_URL.")
+                  raise SystemExit("Specify the HTTPS production URL in SITE_URL.")
               try:
                   with urlopen(f"{url}/catalog.json", timeout=15) as response:
                       snapshot = json.load(response)
@@ -68,7 +68,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         if: steps.catalog.outputs.deploy == 'true'
         with:
-          path: ${{ runner.temp }}/hearthbound-site
+          path: ${{ runner.temp }}/busy-gnoll-site
           retention-days: 1
       - name: Report a failed catalog refresh
         if: steps.refresh.outcome == 'failure' && steps.catalog.outputs.deploy != 'true'

@@ -18,8 +18,8 @@ API_HOST = "https://eu.api.blizzard.com"
 PROFILE_NAMESPACE = "profile-forever-eu"
 STATIC_NAMESPACE = "static-forever-eu"
 LOCALE = "en_GB"
-GUILD_SLUG = "hearthbound"
-GUILD_ID = 70159
+GUILD_SLUG = "the-laughing-gnoll"
+GUILD_ID = 3888004
 WORKERS = 6
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 
@@ -100,14 +100,14 @@ def build_snapshot(client: BlizzardClient) -> dict:
     roster = client.get(f"/data/wow/guild/{GUILD_SLUG}/roster", PROFILE_NAMESPACE)
     guild = roster["guild"]
     if guild["id"] != GUILD_ID or guild["faction"]["type"] != "HORDE":
-        raise ValueError("Blizzard returned an unexpected Hearthbound guild identity")
+        raise ValueError("Blizzard returned an unexpected guild identity for The Laughing Gnoll")
 
     members = {}
     for entry in roster["members"]:
         character = entry["character"]
         members[character["id"]] = character
     if not members:
-        raise ValueError("Blizzard returned an empty Hearthbound roster")
+        raise ValueError("Blizzard returned an empty roster for The Laughing Gnoll")
 
     recipes = {}
     available = 0
@@ -197,7 +197,7 @@ def write_snapshot(path: Path, snapshot: dict) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Refresh the Hearthbound crafting snapshot.")
+    parser = argparse.ArgumentParser(description="Refresh the Busy Gnoll crafting snapshot.")
     parser.add_argument("--output", type=Path, default=Path("local/catalog.json"))
     args = parser.parse_args()
     client_id = os.environ.get("BLIZZARD_CLIENT_ID")
